@@ -12,7 +12,10 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        # The weekly scheduled run uses Linux only: hosted macOS runners are sometimes not
+        # assigned within the queue limit, which cancels the job and marks a passing run as
+        # failed. Pushes, pull requests and manual runs still cover macOS.
+        os: ${{ github.event_name == 'schedule' && fromJSON('["ubuntu-latest"]') || fromJSON('["ubuntu-latest", "macos-latest"]') }}
         python: ['3.10', '3.12']
     steps:
       - uses: actions/checkout@v4
